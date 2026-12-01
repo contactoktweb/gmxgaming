@@ -329,8 +329,11 @@ ALTER TABLE public.media_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.casters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_settings ENABLE ROW LEVEL SECURITY;
 
--- En Development, app_settings es UNRESTRICTED:
-ALTER TABLE public.app_settings DISABLE ROW LEVEL SECURITY;
+-- app_settings lleva RLS: sin ella cualquiera podia cambiar la configuracion del sitio.
+-- Sus politicas estan en supabase_admin_tables_lockdown.sql.
+ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public Read App Settings" ON public.app_settings;
+CREATE POLICY "Public Read App Settings" ON public.app_settings FOR SELECT USING (true);
 -- validations lleva RLS: sin ella cualquiera podia aprobar su propia solicitud de jugador.
 -- Sus politicas estan en supabase_validations_lockdown.sql.
 ALTER TABLE public.validations ENABLE ROW LEVEL SECURITY;
@@ -363,7 +366,6 @@ DROP POLICY IF EXISTS "Public Read Tournament Teams" ON public.tournament_teams;
 CREATE POLICY "Public Read Tournament Teams" ON public.tournament_teams FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Tournament Teams" ON public.tournament_teams;
-CREATE POLICY "Admin Manage Tournament Teams" ON public.tournament_teams FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Read Matches" ON public.matches;
 CREATE POLICY "Public Read Matches" ON public.matches FOR SELECT USING (true);
@@ -391,10 +393,8 @@ DROP POLICY IF EXISTS "Users Insert Profile" ON public.profiles;
 -- dejaba que cualquiera se diera admin_principal.
 
 DROP POLICY IF EXISTS "Users Insert Player Game Info" ON public.player_game_info;
-CREATE POLICY "Users Insert Player Game Info" ON public.player_game_info FOR INSERT WITH CHECK (auth.uid() = profile_id);
 
 DROP POLICY IF EXISTS "Users Update Player Game Info" ON public.player_game_info;
-CREATE POLICY "Users Update Player Game Info" ON public.player_game_info FOR UPDATE USING (auth.uid() = profile_id);
 
 DROP POLICY IF EXISTS "Users Insert Teams" ON public.teams;
 DROP POLICY IF EXISTS "Users Update Teams" ON public.teams;
@@ -406,25 +406,22 @@ DROP POLICY IF EXISTS "Admin Manage Players" ON public.players;
 -- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 
 DROP POLICY IF EXISTS "Admin Manage Tournament Templates" ON public.tournament_templates;
-CREATE POLICY "Admin Manage Tournament Templates" ON public.tournament_templates FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Tournaments" ON public.tournaments;
-CREATE POLICY "Admin Manage Tournaments" ON public.tournaments FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Matches" ON public.matches;
-CREATE POLICY "Admin Manage Matches" ON public.matches FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Media" ON public.media;
-CREATE POLICY "Admin Manage Media" ON public.media FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Media Links" ON public.media_links;
-CREATE POLICY "Admin Manage Media Links" ON public.media_links FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Casters" ON public.casters;
-CREATE POLICY "Admin Manage Casters" ON public.casters FOR ALL USING (true);
 
 DROP POLICY IF EXISTS "Admin Manage Settings" ON public.admin_settings;
-CREATE POLICY "Admin Manage Settings" ON public.admin_settings FOR ALL USING (true);
+-- tournaments, matches, tournament_teams, tournament_templates, media, media_links,
+-- casters, admin_settings, app_settings y player_game_info: sus politicas de escritura se definen en supabase_admin_tables_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera cambiara torneos, contenido o configuracion del sitio.
 
 -- ==============================================================================
 -- CREACIÓN DE STORAGE BUCKETS (teams, avatars, documents)

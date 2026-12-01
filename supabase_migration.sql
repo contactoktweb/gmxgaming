@@ -84,7 +84,8 @@ ALTER TABLE public.tournament_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public Access" ON public.tournament_templates;
 CREATE POLICY "Public Access" ON public.tournament_templates FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.tournament_templates;
-CREATE POLICY "Admin All" ON public.tournament_templates FOR ALL USING (true);
+-- tournament_templates: sus politicas de escritura se definen en supabase_admin_tables_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true).
 
 -- 3. TOURNAMENTS (Add new columns)
 ALTER TABLE public.tournaments 

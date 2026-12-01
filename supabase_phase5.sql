@@ -17,7 +17,6 @@ ALTER TABLE public.tournament_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public Access" ON public.tournament_templates;
 CREATE POLICY "Public Access" ON public.tournament_templates FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.tournament_templates;
-CREATE POLICY "Admin All" ON public.tournament_templates FOR ALL USING (true); -- Only admin in UI
 
 -- 2. TOURNAMENTS UPDATE
 ALTER TABLE public.tournaments 
@@ -31,11 +30,8 @@ ALTER TABLE public.tournaments
 
 -- 3. ENABLE POLICIES FOR ADMIN UPDATES (Using true for ALL as MVP, real RLS should check admin role)
 DROP POLICY IF EXISTS "Admin All" ON public.tournaments;
-CREATE POLICY "Admin All" ON public.tournaments FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.tournament_teams;
-CREATE POLICY "Admin All" ON public.tournament_teams FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.matches;
-CREATE POLICY "Admin All" ON public.matches FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.contracts;
 DROP POLICY IF EXISTS "Admin All" ON public.profiles;
 -- profiles: sus politicas de escritura y assign_user_role se definen en
@@ -46,6 +42,8 @@ DROP POLICY IF EXISTS "Admin All" ON public.teams;
 -- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
 -- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 DROP POLICY IF EXISTS "Admin All" ON public.admin_settings;
-CREATE POLICY "Admin All" ON public.admin_settings FOR ALL USING (true);
+-- tournaments, tournament_templates, tournament_teams, matches y admin_settings: sus politicas de escritura se definen en supabase_admin_tables_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera cambiara torneos, contenido o configuracion del sitio.
 
 -- End of Phase 5 SQL
