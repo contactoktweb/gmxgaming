@@ -42,7 +42,7 @@ const ROLE_DEFINITIONS = [
   {
     key: 'admin_principal',
     name: 'Admin Principal',
-    desc: 'Acceso total y único con permiso para gestionar roles (Raúl).',
+    desc: 'Acceso total y único con permiso para gestionar roles.',
     color: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
     badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
     icon: Crown
@@ -50,7 +50,7 @@ const ROLE_DEFINITIONS = [
   {
     key: 'admin_secundario',
     name: 'Admin Secundario',
-    desc: 'Gestión completa de Validaciones, Jugadores y Equipos (Yume).',
+    desc: 'Gestión completa de Validaciones, Jugadores y Equipos.',
     color: 'border-purple-500/30 bg-purple-500/10 text-purple-400',
     badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
     icon: ShieldCheck
@@ -365,7 +365,7 @@ export function AdminRoles() {
               </h2>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Módulo exclusivo del Admin Principal (Raúl). Aquí puedes buscar cualquier usuario registrado en la plataforma y asignarle su rol administrativo correspondiente.
+              Módulo exclusivo del Admin Principal. Aquí puedes buscar cualquier usuario registrado en la plataforma y asignarle su rol administrativo correspondiente.
             </p>
           </div>
           <button
@@ -524,7 +524,8 @@ export function AdminRoles() {
                 <tbody className="divide-y divide-border/60 text-sm">
                   {paginatedUsers.map((profile) => {
                     const currentRole = (profile.role || 'user').toLowerCase()
-                    const isRaul = profile.email === 'kike_301097@hotmail.com' || profile.role === 'admin_principal'
+                    // El rol de un Admin Principal no se cambia desde aqui (ninguno le quita el rol a otro)
+                    const isProtectedRole = profile.email === 'kike_301097@hotmail.com' || profile.role === 'admin_principal'
                     const isSelf = profile.id === user?.id
                     const isUpdating = updatingUserId === profile.id
 
@@ -607,7 +608,7 @@ export function AdminRoles() {
                           <div className="flex items-center justify-end gap-2">
                             {isUpdating ? (
                               <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                            ) : isRaul ? (
+                            ) : isProtectedRole ? (
                               <span className="text-[11px] text-amber-400 font-500 italic">
                                 Rol Protegido
                               </span>

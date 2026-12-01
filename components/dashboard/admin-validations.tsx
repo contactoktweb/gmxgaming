@@ -113,7 +113,7 @@ function isLostImage(value: unknown, original: unknown): boolean {
 }
 
 function getAdminDisplayName(user: any): string {
-  if (!user) return 'Admin Principal (Raúl)'
+  if (!user) return 'Administrador'
   const name = user.nickname || user.name || user.email?.split('@')[0] || 'Admin'
   if (user.isAdminPrincipal || user.role === 'admin_principal' || user.role === 'admin') {
     return `Admin Principal (${name})`
@@ -1368,8 +1368,8 @@ export function AdminValidations() {
                       {(() => {
                         const isApproved = req.status === 'active' || req.status === 'approved'
                         const isRejected = req.status === 'rejected'
-                        const approvedBy = req.details?.approved_by || req.details?.reviewed_by || (isApproved ? 'Admin Principal (Raúl)' : null)
-                        const rejectedBy = req.details?.rejected_by || req.details?.reviewed_by || (isRejected ? 'Admin Principal (Raúl)' : null)
+                        const approvedBy = req.details?.approved_by || req.details?.reviewed_by || (isApproved ? 'Administrador' : null)
+                        const rejectedBy = req.details?.rejected_by || req.details?.reviewed_by || (isRejected ? 'Administrador' : null)
                         const auditDate = req.details?.approved_at || req.details?.rejected_at || req.details?.reviewed_at
 
                         if (req.status === 'pending') {
@@ -1436,8 +1436,8 @@ export function AdminValidations() {
                         {(() => {
                           const isApproved = req.status === 'active' || req.status === 'approved'
                           const isRejected = req.status === 'rejected'
-                          const approvedBy = req.details?.approved_by || req.details?.reviewed_by || (isApproved ? 'Admin Principal (Raúl)' : null)
-                          const rejectedBy = req.details?.rejected_by || req.details?.reviewed_by || (isRejected ? 'Admin Principal (Raúl)' : null)
+                          const approvedBy = req.details?.approved_by || req.details?.reviewed_by || (isApproved ? 'Administrador' : null)
+                          const rejectedBy = req.details?.rejected_by || req.details?.reviewed_by || (isRejected ? 'Administrador' : null)
 
                           return (
                             <>
@@ -1551,8 +1551,8 @@ export function AdminValidations() {
               {(() => {
                 const isApproved = selectedRequest.status === 'active' || selectedRequest.status === 'approved'
                 const isRejected = selectedRequest.status === 'rejected'
-                const approvedBy = selectedRequest.details?.approved_by || selectedRequest.details?.reviewed_by || (isApproved ? 'Admin Principal (Raúl)' : null)
-                const rejectedBy = selectedRequest.details?.rejected_by || selectedRequest.details?.reviewed_by || (isRejected ? 'Admin Principal (Raúl)' : null)
+                const approvedBy = selectedRequest.details?.approved_by || selectedRequest.details?.reviewed_by || (isApproved ? 'Administrador' : null)
+                const rejectedBy = selectedRequest.details?.rejected_by || selectedRequest.details?.reviewed_by || (isRejected ? 'Administrador' : null)
                 const auditDate = selectedRequest.details?.approved_at || selectedRequest.details?.rejected_at || selectedRequest.details?.reviewed_at
 
                 if (isApproved && approvedBy) {

@@ -32,6 +32,8 @@ export default function AdministracionPage() {
   const isPrincipal = user?.isAdminPrincipal
   const isSecundario = user?.isAdminSecundario
   const isVisitante = user?.isAdminVisitante
+  // Nombre de quien entro, para la etiqueta de su rol
+  const adminName = user?.nickname || user?.name || user?.email?.split('@')[0] || ''
 
   useEffect(() => {
     if (!isLoading && (!user || !user.isAdmin)) {
@@ -78,12 +80,12 @@ export default function AdministracionPage() {
               </h1>
               {isPrincipal && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-700 uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  <Crown className="w-3.5 h-3.5" /> Admin Principal (Raúl)
+                  <Crown className="w-3.5 h-3.5" /> Admin Principal{adminName ? ` (${adminName})` : ''}
                 </span>
               )}
               {isSecundario && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-700 uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Admin Secundario (Yume)
+                  <ShieldCheck className="w-3.5 h-3.5" /> Admin Secundario{adminName ? ` (${adminName})` : ''}
                 </span>
               )}
               {isVisitante && (
