@@ -22,6 +22,10 @@
 --
 -- Se puede volver a ejecutar sin problema. Todo va en una transaccion: si algo falla,
 -- no se aplica nada.
+--
+-- IMPORTANTE: supabase_validations_lockdown.sql reemplaza el trigger profiles_guard_role de
+-- este archivo por una version que tambien protege player_status. Si vuelves a ejecutar este
+-- archivo, ejecuta despues supabase_validations_lockdown.sql.
 
 BEGIN;
 

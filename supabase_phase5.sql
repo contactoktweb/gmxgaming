@@ -37,13 +37,14 @@ CREATE POLICY "Admin All" ON public.tournament_teams FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.matches;
 CREATE POLICY "Admin All" ON public.matches FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.contracts;
-CREATE POLICY "Admin All" ON public.contracts FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.profiles;
 -- profiles: sus politicas de escritura y assign_user_role se definen en
 -- supabase_profiles_lockdown.sql (ejecutarlo despues de este archivo). No recrear "Admin All" aqui:
 -- dejaba que cualquiera se diera admin_principal.
 DROP POLICY IF EXISTS "Admin All" ON public.teams;
-CREATE POLICY "Admin All" ON public.teams FOR ALL USING (true);
+-- teams y contracts: sus politicas de escritura se definen en supabase_validations_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 DROP POLICY IF EXISTS "Admin All" ON public.admin_settings;
 CREATE POLICY "Admin All" ON public.admin_settings FOR ALL USING (true);
 

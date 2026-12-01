@@ -239,18 +239,13 @@ DROP POLICY IF EXISTS "Admin All" ON public.profiles;
 -- dejaba que cualquiera se diera admin_principal.
 
 
--- Políticas de Inserción y Actualización permisivas para altas
 DROP POLICY IF EXISTS "User Insert Teams" ON public.teams;
-CREATE POLICY "User Insert Teams" ON public.teams FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "User Update Teams" ON public.teams;
-CREATE POLICY "User Update Teams" ON public.teams FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "User Insert Contracts" ON public.contracts;
-CREATE POLICY "User Insert Contracts" ON public.contracts FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "User Update Contracts" ON public.contracts;
-CREATE POLICY "User Update Contracts" ON public.contracts FOR UPDATE USING (true);
+-- teams y contracts: sus politicas de escritura se definen en supabase_validations_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 
 -- 9. TABLA VALIDATIONS (Solicitudes de Altas de Equipos, Jugadores, Contratos)
 CREATE TABLE IF NOT EXISTS public.validations (
@@ -269,13 +264,11 @@ DROP POLICY IF EXISTS "Public Read Validations" ON public.validations;
 CREATE POLICY "Public Read Validations" ON public.validations FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Users Insert Validations" ON public.validations;
-CREATE POLICY "Users Insert Validations" ON public.validations FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Users Update Validations" ON public.validations;
-CREATE POLICY "Users Update Validations" ON public.validations FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Admin Manage Validations" ON public.validations;
-CREATE POLICY "Admin Manage Validations" ON public.validations FOR ALL USING (true);
+-- validations: sus politicas de escritura se definen en supabase_validations_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 
 -- 10. STORAGE BUCKETS (teams, avatars, documents)
 INSERT INTO storage.buckets (id, name, public)

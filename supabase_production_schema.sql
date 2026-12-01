@@ -329,9 +329,13 @@ ALTER TABLE public.media_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.casters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_settings ENABLE ROW LEVEL SECURITY;
 
--- En Development, validations y app_settings son UNRESTRICTED:
+-- En Development, app_settings es UNRESTRICTED:
 ALTER TABLE public.app_settings DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.validations DISABLE ROW LEVEL SECURITY;
+-- validations lleva RLS: sin ella cualquiera podia aprobar su propia solicitud de jugador.
+-- Sus politicas estan en supabase_validations_lockdown.sql.
+ALTER TABLE public.validations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public Read Validations" ON public.validations;
+CREATE POLICY "Public Read Validations" ON public.validations FOR SELECT USING (true);
 
 -- Políticas de lectura pública
 DROP POLICY IF EXISTS "Public Read Profiles" ON public.profiles;
@@ -393,19 +397,13 @@ DROP POLICY IF EXISTS "Users Update Player Game Info" ON public.player_game_info
 CREATE POLICY "Users Update Player Game Info" ON public.player_game_info FOR UPDATE USING (auth.uid() = profile_id);
 
 DROP POLICY IF EXISTS "Users Insert Teams" ON public.teams;
-CREATE POLICY "Users Insert Teams" ON public.teams FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Users Update Teams" ON public.teams;
-CREATE POLICY "Users Update Teams" ON public.teams FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Users Insert Contracts" ON public.contracts;
-CREATE POLICY "Users Insert Contracts" ON public.contracts FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Users Update Contracts" ON public.contracts;
-CREATE POLICY "Users Update Contracts" ON public.contracts FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Admin Manage Players" ON public.players;
-CREATE POLICY "Admin Manage Players" ON public.players FOR ALL USING (true);
+-- teams, contracts y players: sus politicas de escritura se definen en supabase_validations_lockdown.sql
+-- (ejecutarlo despues de este archivo). No recrear aqui politicas con (true): dejaban que
+-- cualquiera aprobara su propia solicitud o editara equipos y contratos ajenos.
 
 DROP POLICY IF EXISTS "Admin Manage Tournament Templates" ON public.tournament_templates;
 CREATE POLICY "Admin Manage Tournament Templates" ON public.tournament_templates FOR ALL USING (true);

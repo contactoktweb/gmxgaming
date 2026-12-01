@@ -181,7 +181,5 @@ CREATE POLICY "Public Access" ON public.admin_settings FOR SELECT USING (true);
 
 -- User Insert/Update Policies (Auth users can manage their own data)
 CREATE POLICY "User Update Profiles" ON public.profiles FOR UPDATE USING (auth.uid() = id);
-CREATE POLICY "User Insert Teams" ON public.teams FOR INSERT WITH CHECK (auth.uid() = manager_id);
-CREATE POLICY "User Update Teams" ON public.teams FOR UPDATE USING (auth.uid() = manager_id);
-CREATE POLICY "User Insert Contracts" ON public.contracts FOR INSERT WITH CHECK (auth.uid() = player_id);
-CREATE POLICY "User Update Contracts" ON public.contracts FOR UPDATE USING (auth.uid() = player_id);
+-- teams y contracts: sus politicas de escritura se definen en supabase_validations_lockdown.sql.
+-- Las de aqui dejaban que el manager aprobara su propio equipo y el jugador su propio contrato.
