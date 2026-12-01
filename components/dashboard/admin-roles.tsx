@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth-context'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { AdminPagination } from '@/components/dashboard/admin-pagination'
+import { PUBLIC_PROFILE_COLUMNS, withPrivateProfileFields } from '@/lib/profile-fields'
 
 interface ProfileUser {
   id: string
@@ -134,10 +135,12 @@ export function AdminRoles() {
   const fetchProfiles = async () => {
     setLoading(true)
     try {
-      const { data, error } = await supabase
+      const { data: publicData, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PUBLIC_PROFILE_COLUMNS)
         .order('created_at', { ascending: false })
+      // El correo es privado: llega por la funcion de datos privados (solo admins)
+      const data = error ? null : await withPrivateProfileFields(supabase, (publicData || []) as any[])
 
       if (error) {
         console.error('Error al obtener perfiles:', error)
@@ -277,7 +280,7 @@ export function AdminRoles() {
           .from('profiles')
           .update({ role: targetRole })
           .eq('id', targetProfile.id)
-          .select()
+          .select('id')
 
         if (!updateError && data && data.length > 0) {
           success = true

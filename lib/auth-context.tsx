@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { translateAuthError } from '@/lib/utils'
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/profile-fields'
 
 export type Role = 'admin_principal' | 'admin_secundario' | 'admin_visitante' | 'admin' | 'jugador' | 'user'
 
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('*')
+          .select(PUBLIC_PROFILE_COLUMNS)
           .eq('id', authUser.id)
           .single()
 
@@ -72,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               is_player: false,
               player_status: 'none'
             })
-            .select('*')
+            .select(PUBLIC_PROFILE_COLUMNS)
             .single()
 
           if (newProfile) {
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .from('profiles')
               .update(updates)
               .eq('id', authUser.id)
-              .select('*')
+              .select(PUBLIC_PROFILE_COLUMNS)
               .single()
 
             if (updatedProfile) {

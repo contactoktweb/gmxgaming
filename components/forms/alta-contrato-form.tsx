@@ -153,7 +153,7 @@ export function AltaContratoForm() {
         .in('status', ['active', 'approved', 'pending'])
 
       const { data: teamValidations } = await supabase
-        .from('validations')
+        .from('validation_team_summaries')
         .select('details')
         .eq('type', 'equipo')
 

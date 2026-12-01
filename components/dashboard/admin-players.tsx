@@ -10,6 +10,7 @@ import { cn, formatNickname, formatPersonName, formatRoleTitle, extractCountry, 
 import { ViewableImg, ViewableFileLink } from '@/components/viewable-file'
 import { compressImage, IMAGE_PRESETS, SUPABASE_STORAGE_CACHE_OPTIONS, SUPABASE_STORAGE_DOCUMENT_OPTIONS } from '@/lib/image-compression'
 import { AdminPagination } from '@/components/dashboard/admin-pagination'
+import { PUBLIC_PROFILE_COLUMNS, withPrivateProfileFields } from '@/lib/profile-fields'
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'Nombre Completo',
@@ -165,7 +166,7 @@ export function AdminPlayers() {
       const { data: playersData, error } = await supabase
         .from('profiles')
         .select(`
-          *,
+          ${PUBLIC_PROFILE_COLUMNS},
           player_game_info(game, game_id, server, game_nickname, country_account),
           contracts(
             id,
@@ -206,7 +207,7 @@ export function AdminPlayers() {
             const { data: missingProfiles } = await supabase
               .from('profiles')
               .select(`
-                *,
+                ${PUBLIC_PROFILE_COLUMNS},
                 player_game_info(game, game_id, server, game_nickname, country_account),
                 contracts(
                   id,
@@ -231,6 +232,9 @@ export function AdminPlayers() {
       } catch (cErr) {
         console.warn('Error fetching contract players:', cErr)
       }
+
+      // Correo, telefono, nacimiento y documentos: solo por la funcion de datos privados (admins)
+      allLoadedProfiles = await withPrivateProfileFields(supabase, allLoadedProfiles)
 
       // Fetch all validations to link audit trail, justifications, and player data (email, phone, birth_date, gender)
       const { data: allValidations } = await supabase

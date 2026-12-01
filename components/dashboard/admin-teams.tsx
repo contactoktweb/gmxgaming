@@ -181,7 +181,7 @@ export function AdminTeams() {
       // Cargar perfiles de managers disponibles para asignación
       const { data: managersData } = await supabase
         .from('profiles')
-        .select('id, name, nickname, discord_handle, email')
+        .select('id, name, nickname, discord_handle')
         .order('name')
 
       if (managersData) {

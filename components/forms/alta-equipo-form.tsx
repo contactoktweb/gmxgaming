@@ -96,7 +96,7 @@ export function AltaEquipoForm() {
 
         // 2. Verificar en tabla validations solicitudes pendientes
         const { data: pendingVals } = await supabase
-          .from('validations')
+          .from('validation_team_summaries')
           .select('id, details')
           .eq('type', 'equipo')
           .eq('status', 'pending')
@@ -144,7 +144,7 @@ export function AltaEquipoForm() {
         }
 
         const { data: pendingVals } = await supabase
-          .from('validations')
+          .from('validation_team_summaries')
           .select('id, details')
           .eq('type', 'equipo')
           .eq('status', 'pending')

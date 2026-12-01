@@ -66,12 +66,13 @@ export async function handleAuthCallback(request: NextRequest) {
         try {
           const { data: existingProfile } = await supabase
             .from('profiles')
-            .select('id, name, avatar_url, email')
+            .select('id, name, avatar_url')
             .eq('id', user.id)
             .single()
 
+          // El correo es un dato privado: no se lee de la tabla sino con gmx_profiles_private
           if (!existingProfile) {
-            await supabase.from('profiles').upsert({
+            await supabase.from('profiles').insert({
               id: user.id,
               email: user.email || null,
               name: fullName,
@@ -84,7 +85,10 @@ export async function handleAuthCallback(request: NextRequest) {
             const updates: Record<string, any> = {}
             if (!existingProfile.name && fullName) updates.name = fullName
             if (!existingProfile.avatar_url && avatarUrl) updates.avatar_url = avatarUrl
-            if (!existingProfile.email && user.email) updates.email = user.email
+            if (user.email) {
+              const { data: priv, error: privErr } = await supabase.rpc('gmx_profiles_private', { p_ids: [user.id] })
+              if (!privErr && !priv?.[0]?.data?.email) updates.email = user.email
+            }
             if (Object.keys(updates).length > 0) {
               await supabase.from('profiles').update(updates).eq('id', user.id)
             }
@@ -229,7 +233,7 @@ export async function handleAuthCallback(request: NextRequest) {
             // Crear el perfil solo si no existe. Un upsert completo aquí reiniciaba
             // perfiles existentes (jugadores aprobados volvían a 'none', admins a 'user').
             const { data: existing } = await client.from('profiles')
-              .select('id, name, avatar_url, email')
+              .select('id, name, avatar_url')
               .eq('id', user.id)
               .maybeSingle();
 
@@ -247,7 +251,10 @@ export async function handleAuthCallback(request: NextRequest) {
               const updates = {};
               if (!existing.name && fullName) updates.name = fullName;
               if (!existing.avatar_url && avatarUrl) updates.avatar_url = avatarUrl;
-              if (!existing.email && user.email) updates.email = user.email;
+              if (user.email) {
+                const privRes = await client.rpc('gmx_profiles_private', { p_ids: [user.id] });
+                if (!privRes.error && !(privRes.data && privRes.data[0] && privRes.data[0].data && privRes.data[0].data.email)) updates.email = user.email;
+              }
               if (Object.keys(updates).length > 0) {
                 await client.from('profiles').update(updates).eq('id', user.id);
               }

@@ -8,6 +8,7 @@ import { cn, formatRoleTitle, getPlayerSlug, getTeamSlug, slugify } from '@/lib/
 import { cookies } from 'next/headers'
 import { translations, type Language } from '@/lib/i18n/translations'
 import { SafeImage } from '@/components/safe-image'
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/profile-fields'
 
 export const revalidate = 60
 
@@ -41,7 +42,7 @@ export default async function PlayerDetailPage({ params }: { params: Promise<{ i
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(paramSlug)
 
   const playerSelect = `
-    *,
+    ${PUBLIC_PROFILE_COLUMNS},
     player_game_info (
       game,
       game_id,
@@ -49,7 +50,7 @@ export default async function PlayerDetailPage({ params }: { params: Promise<{ i
       game_nickname,
       country_account
     )
-  `
+  ` as const
 
   let player = null
   if (isUuid) {
@@ -102,7 +103,7 @@ export default async function PlayerDetailPage({ params }: { params: Promise<{ i
         .from('contracts')
         .select(`
           profiles!contracts_player_id_fkey (
-            *,
+            ${PUBLIC_PROFILE_COLUMNS},
             player_game_info (
               game,
               game_id,

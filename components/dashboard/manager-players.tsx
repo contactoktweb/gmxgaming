@@ -209,12 +209,11 @@ export function ManagerPlayers() {
 
       // Detect player gender from validations
       let detectedGender: 'Masculino' | 'Femenino' = 'Masculino'
-      const { data: userValidations } = await supabase
-        .from('validations')
-        .select('details')
-        .or(`submitted_by.eq.${playerId},details->>user_id.eq.${playerId}`)
-        .order('created_at', { ascending: false })
-        .limit(5)
+      // Solo el genero del jugador: sus solicitudes completas tienen datos privados
+      const { data: genderRows } = await supabase.rpc('gmx_player_genders', { p_ids: [playerId] })
+      const userValidations = (genderRows || []).map((row: { gender?: string | null }) => ({
+        details: { gender: row?.gender } as Record<string, any>
+      }))
 
       if (userValidations && userValidations.length > 0) {
         for (const v of userValidations) {

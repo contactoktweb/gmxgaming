@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { cn, formatNickname, formatPersonName, DEFAULT_COUNTRIES, isStoredImageUrl } from '@/lib/utils'
 import { compressImage, IMAGE_PRESETS, SUPABASE_STORAGE_CACHE_OPTIONS } from '@/lib/image-compression'
 import { useDebounce } from '@/hooks/use-debounce'
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/profile-fields'
 
 function FieldTooltip({ text }: { text: string }) {
   return (
@@ -138,7 +139,7 @@ export function EditTeamModal({ team, isOpen, onClose, onSuccess, validation }: 
 
         // Verificar si está en una solicitud pendiente de otro equipo
         const { data: pendingVals } = await supabase
-          .from('validations')
+          .from('validation_team_summaries')
           .select('id, details')
           .in('type', ['equipo', 'modificacion'])
           .eq('status', 'pending')
@@ -188,7 +189,7 @@ export function EditTeamModal({ team, isOpen, onClose, onSuccess, validation }: 
 
         // Verificar si está en una solicitud pendiente de otro equipo
         const { data: pendingVals } = await supabase
-          .from('validations')
+          .from('validation_team_summaries')
           .select('id, details')
           .in('type', ['equipo', 'modificacion'])
           .eq('status', 'pending')
@@ -252,7 +253,7 @@ export function EditTeamModal({ team, isOpen, onClose, onSuccess, validation }: 
         if (managerId) {
           const { data: profileData } = await supabase
             .from('profiles')
-            .select('*')
+            .select(PUBLIC_PROFILE_COLUMNS)
             .eq('id', managerId)
             .single()
           if (profileData) {
@@ -316,16 +317,12 @@ export function EditTeamModal({ team, isOpen, onClose, onSuccess, validation }: 
           const playerValsMap: Record<string, any> = {}
 
           if (playerIds.length > 0) {
-            const { data: playerVals } = await supabase
-              .from('validations')
-              .select('submitted_by, details')
-              .eq('type', 'jugador')
-              .or(`details->>user_id.in.(${playerIds.join(',')}),details->>id.in.(${playerIds.join(',')}),details->>player_id.in.(${playerIds.join(',')}),submitted_by.in.(${playerIds.join(',')})`)
+            // Solo el genero de cada jugador: las solicitudes completas tienen datos privados
+            const { data: genderRows } = await supabase.rpc('gmx_player_genders', { p_ids: playerIds })
 
-            playerVals?.forEach(pv => {
-              const uid = pv.details?.user_id || pv.details?.id || pv.details?.player_id || pv.submitted_by
-              if (uid) {
-                playerValsMap[uid] = pv.details
+            ;(genderRows || []).forEach((row: { user_id?: string; gender?: string | null }) => {
+              if (row?.user_id) {
+                playerValsMap[row.user_id] = { gender: row.gender }
               }
             })
           }

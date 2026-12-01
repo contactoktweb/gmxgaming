@@ -38,6 +38,7 @@ import { useAuth } from '@/lib/auth-context'
 import { createClient } from '@/utils/supabase/client'
 import { toast } from 'sonner'
 import { useLanguage } from '@/lib/language-context'
+import { PUBLIC_PROFILE_COLUMNS, withPrivateProfileFields } from '@/lib/profile-fields'
 
 interface UserProfileProps {
   onNavigateTab?: (tab: 'perfil' | 'equipos' | 'jugadores' | 'contratos') => void
@@ -188,11 +189,15 @@ export function UserProfile({ onNavigateTab }: UserProfileProps) {
       if (!silent) setLoadingData(true)
       try {
         // 1. Fetch DB Profile (with player game info)
-        const { data: profile } = await supabase
+        const { data: publicProfile } = await supabase
           .from('profiles')
-          .select('*, player_game_info(*)')
+          .select(`${PUBLIC_PROFILE_COLUMNS}, player_game_info(*)`)
           .eq('id', currentUser.id)
           .single()
+        // Correo, telefono, nacimiento y documentos: por la funcion de datos privados
+        const profile: any = publicProfile
+          ? (await withPrivateProfileFields(supabase, [publicProfile as any]))[0]
+          : null
 
         if (profile) {
           setProfileData(profile)
