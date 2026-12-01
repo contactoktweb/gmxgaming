@@ -13,7 +13,9 @@ import {
   UserX,
   Crown,
   Sparkles,
-  Users
+  Users,
+  MonitorPlay,
+  ExternalLink
 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { useAuth } from '@/lib/auth-context'
@@ -32,6 +34,8 @@ interface ProfileUser {
   is_player?: boolean
   created_at: string
 }
+
+const OVERLAY_URL = 'https://overlay.gmxgaming.com'
 
 const ROLE_DEFINITIONS = [
   {
@@ -82,7 +86,50 @@ export function AdminRoles() {
     targetRole: string
   } | null>(null)
 
+  // Acceso al overlay de transmision (tabla overlay_access)
+  const [overlayIds, setOverlayIds] = useState<Set<string>>(new Set())
+  const [overlayReady, setOverlayReady] = useState<boolean | null>(null)
+  const [overlayUpdatingId, setOverlayUpdatingId] = useState<string | null>(null)
+
   const supabase = createClient()
+
+  const fetchOverlayAccess = async () => {
+    const { data, error } = await supabase.from('overlay_access').select('user_id')
+    if (error) {
+      console.error('Error al cargar acceso al overlay:', error)
+      setOverlayReady(false)
+      return
+    }
+    setOverlayIds(new Set((data || []).map((r: { user_id: string }) => r.user_id)))
+    setOverlayReady(true)
+  }
+
+  const toggleOverlayAccess = async (target: ProfileUser) => {
+    if (!overlayReady) return
+    const hasAccess = overlayIds.has(target.id)
+    setOverlayUpdatingId(target.id)
+    try {
+      const { error } = hasAccess
+        ? await supabase.from('overlay_access').delete().eq('user_id', target.id)
+        : await supabase.from('overlay_access').insert({ user_id: target.id, granted_by: user?.id ?? null })
+      if (error) {
+        console.error('Error al cambiar acceso al overlay:', error)
+        toast.error('No se pudo cambiar el acceso al overlay: ' + error.message)
+        return
+      }
+      setOverlayIds(prev => {
+        const next = new Set(prev)
+        if (hasAccess) next.delete(target.id)
+        else next.add(target.id)
+        return next
+      })
+      toast.success(hasAccess
+        ? `${target.name || 'Usuario'} ya no puede entrar al overlay`
+        : `${target.name || 'Usuario'} ahora puede entrar al overlay`)
+    } finally {
+      setOverlayUpdatingId(null)
+    }
+  }
 
   const fetchProfiles = async () => {
     setLoading(true)
@@ -139,13 +186,16 @@ export function AdminRoles() {
 
   useEffect(() => {
     fetchProfiles()
+    fetchOverlayAccess()
   }, [])
 
   // Filtrado de usuarios
   const filteredUsers = useMemo(() => {
     return profiles.filter(p => {
       // Filtro de rol
-      if (selectedFilterRole !== 'all') {
+      if (selectedFilterRole === 'overlay') {
+        if (!overlayIds.has(p.id)) return false
+      } else if (selectedFilterRole !== 'all') {
         const pRole = (p.role || 'user').toLowerCase()
         if (selectedFilterRole === 'admin_principal' && (pRole !== 'admin_principal' && pRole !== 'admin')) {
           return false
@@ -171,7 +221,7 @@ export function AdminRoles() {
 
       return name.includes(q) || nickname.includes(q) || gameNick.includes(q) || email.includes(q) || p.id.includes(q)
     })
-  }, [profiles, searchQuery, selectedFilterRole])
+  }, [profiles, searchQuery, selectedFilterRole, overlayIds])
 
   // Reset de página al cambiar filtros
   useEffect(() => {
@@ -316,7 +366,7 @@ export function AdminRoles() {
             </p>
           </div>
           <button
-            onClick={fetchProfiles}
+            onClick={() => { fetchProfiles(); fetchOverlayAccess() }}
             disabled={loading}
             className="self-start sm:self-center px-4 py-2 text-xs font-600 uppercase tracking-wider rounded-lg border border-border bg-surface hover:bg-white/5 text-white transition-colors flex items-center gap-2"
           >
@@ -367,6 +417,52 @@ export function AdminRoles() {
         })}
       </div>
 
+      {/* Acceso al Overlay de Transmision */}
+      <div className="rounded-xl border border-primary/25 bg-gradient-to-r from-primary/10 via-surface to-surface p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="p-2 rounded-lg border border-primary/30 bg-primary/10 text-primary">
+              <MonitorPlay className="w-5 h-5" />
+            </span>
+            <div>
+              <h3 className="font-display text-base font-700 uppercase tracking-wide text-white">
+                Acceso al Overlay de Transmision
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
+                Las cuentas marcadas en la columna "Overlay" pueden entrar con su usuario de GMX Gaming al panel del overlay
+                para configurar y ver las vistas de la transmision.
+              </p>
+              {overlayReady === false && (
+                <p className="text-xs text-amber-300 mt-2">
+                  Falta activar esta funcion en la base de datos: ejecuta el archivo supabase_overlay_access.sql en el SQL Editor de Supabase.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-start sm:self-center">
+            <button
+              onClick={() => setSelectedFilterRole(selectedFilterRole === 'overlay' ? 'all' : 'overlay')}
+              disabled={!overlayReady}
+              className={cn(
+                "px-3 py-2 text-xs font-600 uppercase tracking-wider rounded-lg border transition-colors disabled:opacity-50",
+                selectedFilterRole === 'overlay' ? "border-primary bg-primary/15 text-white" : "border-border bg-surface text-white hover:bg-white/5"
+              )}
+            >
+              {overlayIds.size} con acceso
+            </button>
+            <a
+              href={OVERLAY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-2 text-xs font-600 uppercase tracking-wider rounded-lg border border-border bg-surface hover:bg-white/5 text-white transition-colors flex items-center gap-1.5"
+            >
+              Abrir overlay
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Filtro y Buscador */}
       <div className="flex flex-col sm:flex-row items-center gap-4 bg-surface p-4 rounded-xl border border-border">
         <div className="relative flex-1 w-full">
@@ -385,7 +481,7 @@ export function AdminRoles() {
             onClick={() => setSelectedFilterRole('all')}
             className="text-xs font-500 text-primary hover:underline whitespace-nowrap self-end sm:self-center"
           >
-            Quitar filtro ({ROLE_DEFINITIONS.find(r => r.key === selectedFilterRole)?.name})
+            Quitar filtro ({selectedFilterRole === 'overlay' ? 'Acceso al overlay' : ROLE_DEFINITIONS.find(r => r.key === selectedFilterRole)?.name})
           </button>
         )}
       </div>
@@ -418,6 +514,7 @@ export function AdminRoles() {
                     <th className="py-3.5 px-4">Usuario</th>
                     <th className="py-3.5 px-4 hidden md:table-cell">Nickname / IGN</th>
                     <th className="py-3.5 px-4">Rol Actual</th>
+                    <th className="py-3.5 px-4">Overlay</th>
                     <th className="py-3.5 px-4 text-right">Asignar Nuevo Rol</th>
                   </tr>
                 </thead>
@@ -475,6 +572,34 @@ export function AdminRoles() {
                           })()}
                         </td>
 
+                        <td className="py-3 px-4">
+                          {(() => {
+                            const hasOverlay = overlayIds.has(profile.id)
+                            if (overlayUpdatingId === profile.id) {
+                              return <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                            }
+                            return (
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={hasOverlay}
+                                disabled={!overlayReady}
+                                onClick={() => toggleOverlayAccess(profile)}
+                                title={hasOverlay ? 'Quitar acceso al overlay' : 'Dar acceso al overlay'}
+                                className={cn(
+                                  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-600 border transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+                                  hasOverlay
+                                    ? "bg-primary/15 text-white border-primary/50 hover:bg-primary/25"
+                                    : "bg-white/5 text-muted-foreground border-white/10 hover:text-white hover:border-white/30"
+                                )}
+                              >
+                                <MonitorPlay className="w-3 h-3" />
+                                {hasOverlay ? 'Con acceso' : 'Sin acceso'}
+                              </button>
+                            )
+                          })()}
+                        </td>
+
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-2">
                             {isUpdating ? (
@@ -497,10 +622,10 @@ export function AdminRoles() {
                                 }}
                                 className="rounded-lg bg-deep border border-border px-3 py-1.5 text-xs text-white focus:outline-none focus:border-primary transition-colors cursor-pointer"
                               >
-                                <option value="admin_principal">👑 Admin Principal</option>
-                                <option value="admin_secundario">🛡️ Admin Secundario</option>
-                                <option value="admin_visitante">👁️ Admin Visitante</option>
-                                <option value="user">👤 Usuario / Jugador</option>
+                                <option value="admin_principal">Admin Principal</option>
+                                <option value="admin_secundario">Admin Secundario</option>
+                                <option value="admin_visitante">Admin Visitante</option>
+                                <option value="user">Usuario / Jugador</option>
                               </select>
                             )}
                           </div>
