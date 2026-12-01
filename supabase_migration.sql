@@ -234,20 +234,10 @@ CREATE POLICY "Public Access" ON public.admin_settings FOR SELECT USING (true);
 DROP POLICY IF EXISTS "User Update Profiles" ON public.profiles;
 DROP POLICY IF EXISTS "Users Update Own Profile" ON public.profiles;
 DROP POLICY IF EXISTS "Admin All" ON public.profiles;
-CREATE POLICY "Admin All" ON public.profiles FOR ALL USING (true) WITH CHECK (true);
+-- profiles: sus politicas de escritura y assign_user_role se definen en
+-- supabase_profiles_lockdown.sql (ejecutarlo despues de este archivo). No recrear "Admin All" aqui:
+-- dejaba que cualquiera se diera admin_principal.
 
--- Función segura con SECURITY DEFINER para asignar roles evitando bloqueos de RLS
-CREATE OR REPLACE FUNCTION public.assign_user_role(target_user_id uuid, new_role text)
-RETURNS void
-LANGUAGE plpgsql
-SECURITY DEFINER
-AS $$
-BEGIN
-  UPDATE public.profiles
-  SET role = new_role
-  WHERE id = target_user_id;
-END;
-$$;
 
 -- Políticas de Inserción y Actualización permisivas para altas
 DROP POLICY IF EXISTS "User Insert Teams" ON public.teams;

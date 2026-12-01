@@ -39,7 +39,9 @@ CREATE POLICY "Admin All" ON public.matches FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.contracts;
 CREATE POLICY "Admin All" ON public.contracts FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.profiles;
-CREATE POLICY "Admin All" ON public.profiles FOR ALL USING (true);
+-- profiles: sus politicas de escritura y assign_user_role se definen en
+-- supabase_profiles_lockdown.sql (ejecutarlo despues de este archivo). No recrear "Admin All" aqui:
+-- dejaba que cualquiera se diera admin_principal.
 DROP POLICY IF EXISTS "Admin All" ON public.teams;
 CREATE POLICY "Admin All" ON public.teams FOR ALL USING (true);
 DROP POLICY IF EXISTS "Admin All" ON public.admin_settings;
